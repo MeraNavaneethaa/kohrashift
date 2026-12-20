@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KohraShift – Intelligent Winter Safety for Every Delivery Rider</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a1224;--bg2:#101c36;--line:#233352;--tx:#eef3fb;--mut:#9fb0cc;--ok:#3ecf8e;--warn:#f2b441;--bad:#ef5b5b;--acc:#6aa8ff;font-family:Manrope,system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1100px 560px at 85% -8%,#1c3668 0,transparent 62%),radial-gradient(900px 500px at 5% 105%,#14305a 0,transparent 60%),linear-gradient(#0a1224,#0b1630 55%,#0a1224);background-attachment:fixed;color:var(--tx);line-height:1.55;padding-bottom:70px;min-height:100vh}
+button,select{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;padding:10px 16px;background:#0a1224ee;border-bottom:1px solid var(--line);backdrop-filter:blur(8px);flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.15rem;display:flex;align-items:center;gap:8px;margin-right:auto}.logo svg{width:26px;height:26px}
+nav{display:flex;gap:2px;flex-wrap:wrap}nav button{background:none;border:0;padding:7px 10px;border-radius:6px;color:var(--mut);cursor:pointer;font-weight:600}
+nav button[aria-current=page]{background:var(--bg2);color:var(--tx)}
+select,.btn{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer}
+.btn.p{background:var(--acc);color:#07111f;border-color:var(--acc);font-weight:800}
+main{max-width:1100px;margin:0 auto;padding:16px}
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#bg>.scene{position:absolute;right:0;bottom:0;width:min(100vw,960px);opacity:.3}
+#bg>.snow{position:absolute;inset:0}
+#bg .fog{position:absolute;left:-20%;width:140%;height:220px;background:radial-gradient(ellipse at center,#cfdcf222,transparent 70%);animation:drift 24s ease-in-out infinite alternate}
+#bg .f1{top:18%}#bg .f2{top:52%;animation-duration:32s;opacity:.7}
+@media(max-width:700px){#bg>.scene{opacity:.2}}
+.route{display:flex;height:12px;border-radius:6px;overflow:hidden;position:relative;margin:10px 0 14px;background:var(--bg)}
+.route i{display:block;height:100%;background:var(--c)}.route b{position:absolute;top:0;width:4px;height:100%;background:#fff;box-shadow:0 0 6px #fff}
+.mini{margin:0;height:8px;min-width:90px}
+#toast{position:fixed;top:70px;right:16px;z-index:20;display:none;max-width:340px;padding:12px 16px;border-radius:8px;background:#0f3a2a;border:1px solid var(--ok);font-weight:600}
+.eta{font-size:2.4rem;font-weight:800;line-height:1.1}
+.hero{position:relative;overflow:hidden;padding:48px 24px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(160deg,#16294dd9,#0a1224f2 70%),var(--hero,none) center/cover,#0a1224}
+.hero>.scene{position:absolute;right:-10px;bottom:0;width:min(62%,600px);pointer-events:none;opacity:.95}
+.hero>.snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.snow i{position:absolute;top:-10px;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.55;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(-40px,105vh)}}
+@media(max-width:700px){.hero>.scene{width:100%;opacity:.4}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}#bg .fog{animation:none}}
+.hero:before{content:"";position:absolute;inset:auto -20% 5% -20%;height:120px;background:radial-gradient(ellipse,#cfdcf233,transparent 70%);animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(12%)}}@media(prefers-reduced-motion:reduce){.hero:before{animation:none}}
+.hero>*{position:relative}h1{font-size:clamp(1.9rem,5vw,3.2rem);line-height:1.1;margin:0 0 12px;max-width:17ch;font-weight:800}
+.hero p{color:var(--mut);max-width:58ch;margin:0 0 18px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.preview{margin-top:22px;padding:14px 16px;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:8px;background:#0a1224bb;max-width:640px}
+.score{font-size:2.8rem;font-weight:800;line-height:1;color:var(--c)}
+h2{font-size:1.25rem;margin:26px 0 10px}h3{margin:12px 0 4px;font-size:1rem}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.panel{border:1px solid var(--line);border-radius:8px;padding:16px;background:#101c36e6}
+.status{border-left:6px solid var(--c,var(--mut))}.big{font-size:2rem;font-weight:800;color:var(--c)}
+.SAFE{--c:var(--ok)}.CAUTION{--c:var(--warn)}.HIGH{--c:var(--bad)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}
+.mut{color:var(--mut);font-size:.9rem}
+.bars{display:flex;align-items:flex-end;gap:4px;height:130px;margin:12px 0 4px}
+.bars div{flex:1;border-radius:3px 3px 0 0;min-height:4px;background:var(--c)}.bars div.best{outline:2px solid var(--tx)}
+.lbl{display:flex;gap:4px}.lbl span{flex:1;text-align:center;font-size:.68rem;color:var(--mut)}
+.tag{display:inline-block;padding:2px 9px;border-radius:4px;font-size:.78rem;font-weight:800;background:var(--c,var(--mut));color:#07111f}
+.banner{padding:10px 14px;border-radius:6px;margin:10px 0;font-size:.9rem;border:1px solid var(--line)}
+.banner.demo{background:#3a2a05;border-color:var(--warn)}.banner.err{background:#3a1010;border-color:var(--bad)}
+.rider{max-width:540px;margin:0 auto}.rider .big{font-size:2.2rem}.rider .btn{width:100%;padding:16px;font-size:1.15rem;margin-top:10px}
+.hi{font-size:1.2rem;line-height:1.7;padding:14px;background:var(--bg);border-radius:6px}
+.fbar{height:6px;border-radius:3px;background:var(--c);margin-top:4px}
+.skel{height:80px;border-radius:8px;background:linear-gradient(90deg,var(--bg2),#1a2a4a,var(--bg2));background-size:200%;animation:sh 1.4s infinite}@keyframes sh{to{background-position:-200%}}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-size:.92rem}th{color:var(--mut);font-weight:600}
+.leaflet-tooltip{background:#101c36;color:#eef3fb;border:1px solid #233352;font-weight:600}#map{height:430px;border-radius:8px;border:1px solid var(--line);background:var(--bg2)}
+#tour{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#101c36f2;border-top:2px solid var(--acc);padding:10px 16px;display:none;gap:12px;align-items:center;flex-wrap:wrap}
+footer{padding:20px;text-align:center;color:var(--mut);font-size:.8rem;max-width:760px;margin:0 auto}ul{padding-left:20px;margin:6px 0}[hidden]{display:none!important}
+</style></head><body>
+<div id="bg" aria-hidden="true"></div>
+<header><div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#6aa8ff" stroke-width="2"/><path d="M6 13h20M9 18h14M12 23h8" stroke="#cfdcf2" stroke-width="2.4" stroke-linecap="round"/></svg>KohraShift</div>
+<nav id="nav" aria-label="Main"></nav>
+<select id="loc" aria-label="City"></select><select id="mode" aria-label="Data mode"><option value="live">Live data</option><option value="demo">Demo scenario</option></select></header>
+<main id="app"></main><div id="toast" role="status" aria-live="polite"></div>
+<div id="tour" role="region" aria-label="Guided demo"></div>
+<footer>KohraShift is environmental decision support, not a certified road-safety assessment. A score never guarantees safety on the road. Weather: Open-Meteo. Prototype: scores are not medically or scientifically certified.</footer>
+<script>
+/* KohraShift scoring engine: pure, deterministic, no DOM access. Environmental decision support only. */
+(function (root) {
+  const CFG = {
+    safeMin: 70, cautionMin: 40, missingPenalty: 5, maxMissingForSafe: 1,
+    criticalVisibility: 200,                       // below this (m) level is forced to HIGH
+    visibility: [[200, 50], [500, 35], [1000, 22], [2000, 10], [4000, 4]], // [metres below, penalty]
+    fogCodes: [45, 48], fogPenalty: 10, fogVisibilityFloor: 1000,          // fog code counted only if visibility penalty does not already cover it
+    aqi: [[300, 20], [200, 15], [150, 10], [100, 5]],  // US AQI above X
+    pm25: [[250, 8], [120, 5], [60, 2]],               // used only when AQI is unavailable
+    rain: [[2.5, 8], [0.5, 4]],                        // mm/h above X
+    wind: [[40, 8], [25, 4]]                           // km/h above X
+  };
+  const ok = v => typeof v === "number" && isFinite(v) && v >= 0;
+  function tier(v, t, dir) { for (const [x, p] of t) { if (dir < 0 ? v < x : v > x) return p; } return 0; }
+  const rule = (t, d, u) => t.map(([x, p]) => (d < 0 ? "<" : ">") + x + u + " → −" + p).join(" · ");
+  const risk = p => p >= 10 ? "High" : p >= 4 ? "Moderate" : p > 0 ? "Low" : "None";
+
+  function assess(c, cfg) {
+    cfg = cfg || CFG; c = c || {};
+    const f = []; let missing = 0;
+    const add = (key, name, val, unit, pen, r, note) => f.push({ key, name, val: Math.round(val * 10) / 10, unit, pen, rule: r, note, missing: false, risk: risk(pen) });
+    const gone = (key, name) => { missing++; f.push({ key, name, val: "unavailable", unit: "", pen: cfg.missingPenalty, rule: "Missing or invalid input", note: "Unavailable, so a conservative penalty is applied.", missing: true, risk: "Unknown" }); };
+
+    const visOk = ok(c.vis);
+    if (visOk) add("vis", "Visibility", c.vis, "m", tier(c.vis, cfg.visibility, -1), rule(cfg.visibility, -1, " m"), "Lower visibility shortens the distance you can see hazards.");
+    else gone("vis", "Visibility");
+
+    const fogHit = ok(c.code) && cfg.fogCodes.includes(c.code);
+    const fogPen = fogHit && (!visOk || c.vis >= cfg.fogVisibilityFloor) ? cfg.fogPenalty : 0;
+    f.push({ key: "fog", name: "Fog condition", val: !ok(c.code) ? "unavailable" : fogHit ? "fog reported" : "no fog reported", unit: "", pen: fogPen,
+      rule: "Weather code 45/48 → −" + cfg.fogPenalty + " (only if visibility ≥ " + cfg.fogVisibilityFloor + " m)", missing: false, risk: risk(fogPen),
+      note: fogHit && !fogPen ? "Fog is already reflected in the visibility penalty (not double-counted)." : !ok(c.code) ? "Weather code unavailable; fog judged from visibility only." : "Based on the forecast weather code." });
+
+    const aqiOk = ok(c.aqi), pmOk = ok(c.pm25);
+    if (aqiOk) add("aqi", "Air quality (US AQI)", c.aqi, "", tier(c.aqi, cfg.aqi, 1), rule(cfg.aqi, 1, ""), "Poor air affects breathing and eye comfort.");
+    else if (pmOk) add("pm25", "Air quality (PM2.5)", c.pm25, "µg/m³", tier(c.pm25, cfg.pm25, 1), rule(cfg.pm25, 1, ""), "AQI unavailable, so PM2.5 is used instead.");
+    else gone("aqi", "Air quality");
+    if (aqiOk && pmOk) f.push({ key: "pm25", name: "PM2.5", val: Math.round(c.pm25 * 10) / 10, unit: "µg/m³", pen: 0, rule: "Included in AQI", note: "Shown for reference; not double-counted.", missing: false, risk: "None" });
+
+    if (ok(c.rain)) add("rain", "Rain", c.rain, "mm/h", tier(c.rain, cfg.rain, 1), rule(cfg.rain, 1, " mm"), "Wet roads and glare."); else gone("rain", "Rain");
+    if (ok(c.wind)) add("wind", "Wind", c.wind, "km/h", tier(c.wind, cfg.wind, 1), rule(cfg.wind, 1, " km/h"), "Strong wind affects balance."); else gone("wind", "Wind");
+
+    let score = 100 - f.reduce((s, x) => s + x.pen, 0);
+    score = Math.max(0, Math.min(100, Math.round(score)));
+    let level = score >= cfg.safeMin ? "SAFE" : score >= cfg.cautionMin ? "CAUTION" : "HIGH";
+    let note = "";
+    if (visOk && c.vis < cfg.criticalVisibility) { level = "HIGH"; note = "Visibility below " + cfg.criticalVisibility + " m forces High risk."; }
+    else if (missing > cfg.maxMissingForSafe && level === "SAFE") { level = "CAUTION"; note = "Several inputs are missing, so the level is capped at Caution."; }
+    return { score, level, factors: f, missing, note, top: f.filter(x => x.pen > 0).sort((a, b) => b.pen - a.pen).slice(0, 3) };
+  }
+  const api = { CFG, tier, assess };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.KS = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+const{CFG,assess}=KS;
+const LOCS={Hyderabad:[17.385,78.4867],Delhi:[28.6139,77.209],Lucknow:[26.8467,80.9462],Amritsar:[31.634,74.8723],Patna:[25.5941,85.1376],Jaipur:[26.9124,75.7873],Chandigarh:[30.7333,76.7794]};
+const DEMO={"Dense fog":{vis:150,aqi:230,pm25:140,pm10:210,temp:6,rh:97,wind:4,rain:0,code:45},
+ "Moderate haze":{vis:800,aqi:190,pm25:90,pm10:150,temp:12,rh:88,wind:8,rain:0,code:3},
+ "Clear morning":{vis:9000,aqi:60,pm25:18,pm10:40,temp:18,rh:55,wind:10,rain:0,code:1}};
+const TXT={hi:{SAFE:"अभी स्थिति अपेक्षाकृत बेहतर है, फिर भी सावधानी से चलें और अपनी लाइट चालू रखें।",
+ CAUTION:"सावधान! कोहरा या प्रदूषण बढ़ा हुआ है। धीरे चलें, सुरक्षित दूरी बनाए रखें और हेडलाइट चालू रखें।",
+ HIGH:"सावधान! क्षेत्र में कोहरा और कम दृश्यता है। अपनी गति कम रखें, सुरक्षित दूरी बनाए रखें और आवश्यकता होने पर सुरक्षित स्थान पर रुकें।"},
+ en:{SAFE:"Conditions are relatively favourable. Still ride carefully and keep your lights on.",
+ CAUTION:"Caution. Fog or air pollution is elevated. Slow down, keep a safe distance and use your headlight.",
+ HIGH:"Warning! Visibility is reduced in your area. Reduce speed, maintain a safe distance, and stop at a safe location if conditions become dangerous."}};
+const PREC={HIGH:["Reduce speed and keep extra distance","Use headlight, tail light and reflective gear","Stop at a safe spot if you cannot see ahead","Tell your hub if you pause deliveries"],
+ CAUTION:["Slow down and keep a safe distance","Switch on lights and wear reflective gear","Wear a mask if the air is poor"],SAFE:["Ride carefully and keep lights on","Re-check conditions before the next trip"]};
+const LABEL={SAFE:"Lower environmental risk",CAUTION:"Caution",HIGH:"High environmental risk"};
+const $=s=>document.querySelector(s);
+const st={page:"home",loc:"Hyderabad",mode:"live",demo:"Dense fog",lang:"hi",rate:0.9,data:null,hub:{},hubLoading:false,loading:false,err:null,tour:-1,
+ alerts:JSON.parse(localStorage.ks_alerts||"[]"),hist:JSON.parse(localStorage.ks_hist||"[]")};
+const fmt=(n,u="")=>n==null||Number.isNaN(n)?"Unavailable":Math.round(n*10)/10+u;
+const hh=t=>new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+const wx=c=>c==null?"Unavailable":c===0?"Clear":c<=3?"Cloudy":c===45||c===48?"Fog":c<=57?"Drizzle":c<=67?"Rain":c<=77?"Snow":c<=82?"Showers":"Thunderstorm";
+
+// ---------- Data ----------
+const inflight={},num=x=>typeof x==="number"&&isFinite(x)?x:null;
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+function saveHist(n,d){const a=assess(d.cur),last=st.hist.filter(x=>x.n===n).pop();
+ if(last&&d.t-last.t<1800000)return;
+ st.hist.push({n,t:d.t,s:a.score,l:a.level,vis:d.cur.vis,aqi:d.cur.aqi,pm25:d.cur.pm25});st.hist=st.hist.slice(-600);localStorage.ks_hist=JSON.stringify(st.hist)}
+function fetchCity(name,force){
+ const key="ks_v2_"+name;
+ if(!force){try{const c=JSON.parse(localStorage[key]||"null");if(c&&Date.now()-c.t<600000)return Promise.resolve({...c,cached:true})}catch{}}
+ if(inflight[name])return inflight[name];
+ const[la,lo]=LOCS[name];
+ return inflight[name]=(async()=>{try{
+  const w=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&hourly=visibility,precipitation,weather_code,wind_speed_10m&past_hours=2&forecast_hours=14&timezone=auto`);
+  if(!w.current||!w.hourly||!Array.isArray(w.hourly.time))throw new Error("Invalid weather response");
+  let a=null;try{a=await getJSON(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${la}&longitude=${lo}&current=us_aqi,pm2_5,pm10&hourly=us_aqi,pm2_5&past_hours=2&forecast_hours=14&timezone=auto`)}catch{}
+  const h=w.hourly,am={};if(a&&a.hourly)a.hourly.time.forEach((t,i)=>am[t]=i);
+  const all=h.time.map((t,i)=>{const j=am[t],ah=a&&a.hourly;return{t,vis:num(h.visibility[i]),rain:num(h.precipitation[i]),wind:num(h.wind_speed_10m[i]),code:num(h.weather_code[i]),aqi:j==null?null:num(ah.us_aqi[j]),pm25:j==null?null:num(ah.pm2_5[j])}});
+  const fl=w.current.time.slice(0,13)+":00";let i=all.findIndex(x=>x.t===fl);if(i<0)i=all.findIndex(x=>x.t>=fl);
+  if(i<0)throw new Error("No forecast hours match the current time");
+  const hours=all.slice(i),c=w.current,ac=a&&a.current;
+  const d={t:Date.now(),stamp:c.time,aStamp:ac?ac.time:null,visTime:fl,airOk:!!ac,hours,
+   cur:{vis:hours[0].vis,temp:num(c.temperature_2m),rh:num(c.relative_humidity_2m),wind:num(c.wind_speed_10m),rain:num(c.precipitation),code:num(c.weather_code),aqi:ac?num(ac.us_aqi):null,pm25:ac?num(ac.pm2_5):null,pm10:ac?num(ac.pm10):null}};
+  localStorage[key]=JSON.stringify(d);saveHist(name,d);return d;
+ }catch(e){try{const c=JSON.parse(localStorage[key]||"null");if(c){c.err=e.message;return{...c,cached:true,stale:true}}}catch{}throw e}
+ finally{delete inflight[name]}})();
+}
+async function load(force){st.loading=true;st.err=null;render();
+ try{st.data=await fetchCity(st.loc,force);if(st.data.err)st.err="Live refresh failed ("+st.data.err+"). Showing cached data."}
+ catch(e){st.data=null;st.err="Could not load live data for "+st.loc+" ("+e.message+").  Check your connection and retry. Nothing is estimated in its place."}
+ st.loading=false;render()}
+async function loadHub(force){st.hubLoading=true;render();
+ await Promise.all(Object.keys(LOCS).map(async n=>{try{st.hub[n]=await fetchCity(n,force)}catch(e){st.hub[n]={error:e.message}}}));
+ st.hubLoading=false;render()}
+function demoHours(d){return Array.from({length:12},(_,i)=>({t:new Date(Date.now()+i*36e5).toISOString(),...d,vis:Math.round(d.vis*(1+0.9*Math.sin(i/3.2)+i*0.05)),aqi:Math.round(d.aqi*(1-i*0.02))}))}
+function view(){
+ if(st.mode==="demo"){const d=DEMO[st.demo];return{cur:d,hours:demoHours(d),demo:true}}
+ return st.data}
+
+// ---------- Voice ----------
+function speak(level){const n=$("#vnote");
+ if(!("speechSynthesis"in window)){if(n)n.textContent="Speech is not supported in this browser. Read the text above.";return}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(TXT[st.lang][level]);
+ u.lang=st.lang==="hi"?"hi-IN":"en-IN";u.rate=st.rate;
+ const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith(st.lang));
+ if(v)u.voice=v;if(n)n.textContent=v?"":"No "+(st.lang==="hi"?"Hindi":"English")+" voice found on this device; install one in system settings. Read the text above.";
+ speechSynthesis.speak(u)}
+const stopSpeak=()=>"speechSynthesis"in window&&speechSynthesis.cancel();
+
+// ---------- Alerts (generated in this browser only) ----------
+function logAlert(a,v){const c=v.cur,m=[];
+ if(a.level==="HIGH")m.push(["HIGH","Hub operational advisory","High environmental risk","Consider delaying dispatch and warn riders."]);
+ if(a.level==="CAUTION")m.push(["CAUTION","Hub operational advisory","Caution conditions","Remind riders to use lights and reflective gear."]);
+ if(c.vis!=null&&c.vis<1000)m.push([c.vis<500?"HIGH":"CAUTION","Low visibility warning","Low visibility","Visibility about "+Math.round(c.vis)+" m. Reduce speed and keep distance."]);
+ if(c.code===45||c.code===48)m.push(["CAUTION","Fog warning","Fog reported","Use low-beam lights and avoid sudden braking."]);
+ if(c.aqi>150)m.push(["CAUTION","Poor air quality","Unhealthy air","US AQI "+c.aqi+". Consider a mask."]);
+ const nx=v.hours.slice(1,7).find(h=>assess(h).level==="HIGH");if(a.level!=="HIGH"&&nx)m.push(["CAUTION","Upcoming high-risk period","High risk expected","Forecast shows high risk around "+hh(nx.t)+"."]);
+ for(const[sev,cat,title,desc]of m){const k=st.loc+title+st.mode;const l=st.alerts.find(x=>x.k===k);if(l&&Date.now()-l.at<3600000)continue;
+  st.alerts.unshift({k,sev,cat,title,desc,loc:st.loc,demo:st.mode==="demo",at:Date.now(),read:false})}
+ st.alerts=st.alerts.slice(0,40);localStorage.ks_alerts=JSON.stringify(st.alerts)}
+const saveAlerts=()=>{localStorage.ks_alerts=JSON.stringify(st.alerts);render()};
+
+// ---------- Views ----------
+function banner(v){let h="";
+ if(st.loading)h+='<div class="skel"></div>';
+ if(st.err&&!(v&&v.demo))h+=`<div class="banner err" role="alert">${st.err} <button class="btn" onclick="load(true)">Retry</button></div>`;
+ if(v&&v.demo)h+='<div class="banner demo"><b>DEMO MODE:</b> simulated values for demonstration, not live measurements.</div>';
+ else if(v){const age=Math.round((Date.now()-v.t)/60000);
+  h+=`<div class="banner"><b>${v.cached?"CACHED":"LIVE"}</b> · Open-Meteo · weather at ${v.stamp} · air quality ${v.aStamp?"at "+v.aStamp:"unavailable"} · visibility is a forecast-model value for ${v.visTime.slice(11)} (not a sensor reading) · fetched ${age} min ago <button class="btn" onclick="load(true)">Refresh</button></div>`;
+  if(age>30)h+='<div class="banner err" role="alert">This data is over 30 minutes old. Refresh before relying on it.</div>'}
+ return h}
+function windows(v){const hs=v.hours.slice(0,12).map(h=>({t:h.t,vis:h.vis,aqi:h.aqi,a:assess(h)})),w=[];
+ for(let i=0;i+3<=hs.length;i++){const g=hs.slice(i,i+3),vs=g.map(x=>x.vis).filter(x=>x!=null);
+  w.push({t:g[0].t,end:+new Date(g[2].t)+36e5,avg:Math.round(g.reduce((s,x)=>s+x.a.score,0)/3),minVis:vs.length?Math.min(...vs):null,lvl:g.some(x=>x.a.level==="HIGH")?"HIGH":g.some(x=>x.a.level==="CAUTION")?"CAUTION":"SAFE"})}
+ return{hs,w:[...w].sort((a,b)=>b.avg-a.avg),first:w}}
+function planner(v){const{hs,w}=windows(v);if(!hs.length)return'<div class="panel">No forecast hours available.</div>';
+ const best=w[0],worst=w[w.length-1],bi=hs.reduce((m,x)=>x.a.score>m.a.score?x:m,hs[0]);
+ return`<div class="panel"><b>Hour-by-hour risk score</b><div class="mut">Bar height = score. Outlined bar = relatively best hour.</div>
+ <div class="bars">${hs.map(x=>`<div class="${x.a.level}${x===bi?" best":""}" style="height:${Math.max(4,x.a.score)}%" title="${hh(x.t)}: ${x.a.score} (${LABEL[x.a.level]})"></div>`).join("")}</div>
+ <div class="lbl">${hs.map(x=>`<span>${hh(x.t).replace(/ ?[AP]M/i,"")}</span>`).join("")}</div>
+ <div class="lbl">${hs.map(x=>`<span title="Visibility">${x.vis==null?"–":(x.vis/1000).toFixed(1)}</span>`).join("")}</div><div class="mut">↑ visibility (km)</div>
+ <div class="lbl">${hs.map(x=>`<span title="US AQI">${x.aqi==null?"–":Math.round(x.aqi)}</span>`).join("")}</div><div class="mut">↑ US AQI</div></div>
+ <h2>Compare 3-hour shift windows</h2>
+ ${best?`<div class="grid">${w.slice(0,3).map((x,i)=>`<div class="panel status ${x.lvl}"><div class="mut">${i?"Option "+(i+1):"Relatively lower-risk window"}</div><div class="big">${hh(x.t)}–${hh(x.end)}</div><div>Average score <b>${x.avg}</b> · worst hour: <span class="tag ${x.lvl}">${LABEL[x.lvl]}</span></div><div class="mut">Minimum visibility ${fmt(x.minVis," m")}</div></div>`).join("")}</div>
+ <div class="panel" style="margin-top:12px"><b>Why this window</b><p>The ${hh(best.t)} window averages ${best.avg} versus ${worst.avg} for the weakest window (from ${hh(worst.t)}); its minimum visibility is ${fmt(best.minVis," m")}. This is a relatively lower-risk window based on available environmental forecasts, not a guarantee of safety.</p>
+ <ul>${hs.some(x=>x.a.level==="HIGH")?"<li>High-risk hours ahead: consider delaying dispatch and warning riders.</li>":""}<li>Forecasts can change. Reassess before every shift.</li></ul></div>`:'<div class="panel">Not enough forecast hours to compare windows.</div>'}`}
+function factorList(a){return a.factors.map(f=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="kv" style="border:0;padding:0"><span><b>${f.name}</b>: ${f.val}${f.unit?" "+f.unit:""}</span><span class="mut">${f.risk} · −${f.pen}</span></div><div class="mut">${f.note}</div><div class="mut">Rule: ${f.rule}</div><div class="fbar ${f.pen>=10?"HIGH":f.pen>=4?"CAUTION":"SAFE"}" style="width:${Math.min(100,f.pen*2.5)}%;${f.pen?"":"opacity:.2;width:4px"}"></div></div>`).join("")+(a.note?`<p class="mut"><b>Rule applied:</b> ${a.note}</p>`:"")}
+function riderCard(a,v){const c=v.cur;
+ return`<div class="rider"><div class="panel status ${a.level}"><div class="mut">Now in ${st.loc} ${v.demo?"· DEMO":""}</div><div class="big">${LABEL[a.level]}</div><div class="mut">Safety score ${a.score}/100</div>
+ <div class="kv"><span>Visibility</span><b>${fmt(c.vis," m")}</b></div><div class="kv"><span>Air quality (US AQI)</span><b>${fmt(c.aqi)}</b></div><div class="kv"><span>Weather</span><b>${wx(c.code)}</b></div></div>
+ <div class="panel" style="margin-top:12px"><div class="row" role="group" aria-label="Language"><button class="btn ${st.lang==="hi"?"p":""}" onclick="stopSpeak();st.lang='hi';render()" style="flex:1">हिंदी</button><button class="btn ${st.lang==="en"?"p":""}" onclick="stopSpeak();st.lang='en';render()" style="flex:1">English</button></div>
+ <div class="hi" lang="${st.lang}" style="margin-top:10px">${TXT[st.lang][a.level]}</div>
+ <button class="btn p" onclick="speak('${a.level}')">🔊 Play / replay</button><button class="btn" onclick="stopSpeak()">⏹ Stop</button>
+ <label class="mut" style="display:block;margin-top:10px">Speech speed <input type="range" min=".5" max="1.3" step=".1" value="${st.rate}" oninput="st.rate=+this.value" style="width:100%"></label><div id="vnote" class="mut" role="status"></div>
+ <div class="mut">Voice plays on this device only. It is not sent to riders remotely.</div></div>
+ <div class="panel" style="margin-top:12px"><b>Precautions</b><ul>${PREC[a.level].map(x=>`<li>${x}</li>`).join("")}</ul></div></div>`}
+function hubRows(){return Object.keys(LOCS).map(n=>{let d;if(st.mode==="demo"){const s=DEMO[st.demo];d={cur:s,hours:demoHours(s),demo:true}}else d=st.hub[n];
+ if(!d||d.error)return{n,d:null,err:d&&d.error};const a=assess(d.cur),{w}=windows(d);return{n,d,a,win:w[0]}})}
+function hubView(){const rows=hubRows(),ok=rows.filter(r=>r.a);
+ let h=`<h2>Hub Command Centre</h2><div id="ord">${ordersHTML()}</div><h2>Environmental risk by city</h2><div class="mut">Environmental risk across the seven configured cities. ${st.mode==="demo"?"DEMO: the selected scenario is applied to every city.":"Live Open-Meteo data per city."}</div>`;
+ if(st.hubLoading)h+='<div class="skel" style="margin:10px 0"></div>';
+ if(!ok.length&&!st.hubLoading)return h+'<div class="panel" style="margin-top:10px">No city data yet. <button class="btn" onclick="loadHub(true)">Load all cities</button></div>';
+ const hi=ok.filter(r=>r.a.level==="HIGH");
+ h+=hi.length?`<div class="banner err" role="alert"><b>${hi.length} high-risk location${hi.length>1?"s":""}:</b> ${hi.map(r=>r.n).join(", ")}. Consider delaying dispatch and warning riders there.</div>`:'<div class="banner">No location is currently classed as high environmental risk.</div>';
+ h+=`<div class="panel"><b>Safety score by city</b>${ok.sort((a,b)=>a.a.score-b.a.score).map(r=>`<div style="margin:8px 0"><div class="kv" style="border:0;padding:0"><span>${r.n}</span><b>${r.a.score}</b></div><div class="fbar ${r.a.level}" style="width:${Math.max(2,r.a.score)}%;height:10px"></div></div>`).join("")}</div>
+ <h2>Location summaries</h2><div class="tw panel"><table><tr><th>City</th><th>Level</th><th>Score</th><th>Visibility</th><th>US AQI</th><th>Lower-risk window</th><th>Data time</th></tr>
+ ${rows.map(r=>r.a?`<tr><td><b>${r.n}</b></td><td><span class="tag ${r.a.level}">${LABEL[r.a.level]}</span></td><td>${r.a.score}</td><td>${fmt(r.d.cur.vis," m")}</td><td>${fmt(r.d.cur.aqi)}</td><td>${r.win?hh(r.win.t)+"–"+hh(r.win.end):"n/a"}</td><td>${r.d.demo?"DEMO":r.d.stamp+(r.d.cached?" (cached)":"")}</td></tr>`:`<tr><td><b>${r.n}</b></td><td colspan="6" class="mut">Unavailable${r.err?" ("+r.err+")":""}</td></tr>`).join("")}</table></div>
+ <div class="panel" style="margin-top:12px"><b>Operational data</b><p class="mut">Rider counts, deliveries and incident statistics are not connected, so none are shown. Future integration with a hub's own systems is required.</p></div>
+ <button class="btn" style="margin-top:10px" onclick="loadHub(true)">Refresh all cities</button>`;return h}
+let LM=null,mapSeq=0;
+function ensureLeaflet(){return new Promise((res,rej)=>{if(window.L)return res();const l=document.createElement("link");l.rel="stylesheet";l.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(l);
+ const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";s.onload=res;s.onerror=()=>rej(new Error("Map library failed to load"));document.head.appendChild(s)})}
+async function drawMap(){const id=++mapSeq;if(!$("#map"))return;
+ try{await ensureLeaflet()}catch(e){if($("#map"))$("#map").textContent=e.message+". Check your connection.";return}
+ if(id!==mapSeq||!$("#map"))return;if(LM){LM.remove();LM=null}
+ LM=L.map($("#map")).setView([24,79],5);L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",{maxZoom:16,attribution:"Tiles © Esri — Esri, DeLorme, NAVTEQ"}).on("tileerror",()=>{const n=$("#mapnote");if(n)n.textContent="Map tiles could not load. Markers and labels still show each city's risk."}).addTo(LM);
+ hubRows().forEach(r=>{if(!r.a)return;const c=r.a.level==="SAFE"?"#3ecf8e":r.a.level==="CAUTION"?"#f2b441":"#ef5b5b";
+  L.circleMarker(LOCS[r.n],{radius:13,color:"#fff",weight:2,fillColor:c,fillOpacity:.9}).addTo(LM).bindTooltip(r.n,{permanent:true,direction:"right",offset:[10,0]}).bindPopup(`<b>${r.n}</b><br>${LABEL[r.a.level]} · score ${r.a.score}<br>Visibility ${fmt(r.d.cur.vis," m")}<br>US AQI ${fmt(r.d.cur.aqi)}<br>${r.d.demo?"DEMO data":"Data time "+r.d.stamp}`)});LM.fitBounds(Object.values(LOCS),{padding:[30,30]})}
+function spark(e,k,label,u){const p=e.filter(x=>x[k]!=null);if(p.length<2)return`<div class="panel"><b>${label}</b><div class="mut">Not enough readings yet. Open the app on different days to build history.</div></div>`;
+ const mn=Math.min(...p.map(x=>x[k])),mx=Math.max(...p.map(x=>x[k])),x0=p[0].t,x1=p[p.length-1].t,X=t=>8+(x1===x0?0:(t-x0)/(x1-x0))*284,Y=v=>72-(mx===mn?30:(v-mn)/(mx-mn)*60);
+ return`<div class="panel"><b>${label}</b> <span class="mut">latest ${fmt(p[p.length-1][k],u)}</span><svg viewBox="0 0 300 80" width="100%" role="img" aria-label="${label} trend"><polyline fill="none" stroke="#6aa8ff" stroke-width="2" points="${p.map(x=>X(x.t)+","+Y(x[k])).join(" ")}"/>${p.map(x=>`<circle cx="${X(x.t)}" cy="${Y(x[k])}" r="4" fill="#6aa8ff"><title>${new Date(x.t).toLocaleString()}: ${Math.round(x[k]*10)/10}${u}</title></circle>`).join("")}</svg><div class="mut">${p.length} readings · min ${Math.round(mn)} · max ${Math.round(mx)}</div></div>`}
+function analytics(){const e=st.hist.filter(x=>x.n===st.loc);
+ let h=`<h2>Historical analytics · ${st.loc}</h2><div class="banner">Local prototype history stored in <b>this browser only</b> from real live fetches (at most one per 30 minutes per city). Demo data is never saved. Persistent multi-user history needs the AWS backend (DynamoDB), which is not connected yet.</div>`;
+ if(!e.length)return h+'<div class="panel">No history yet. Use Live data mode and come back later.</div>';
+ const cnt=l=>e.filter(x=>x.l===l).length;
+ h+=`<div class="grid">${spark(e,"s","Risk score history","")}${spark(e,"vis","Visibility (model value)"," m")}${spark(e,"aqi","US AQI","")}${spark(e,"pm25","PM2.5"," µg/m³")}</div>
+ <h2>Risk-level distribution</h2><div class="grid">${["SAFE","CAUTION","HIGH"].map(l=>`<div class="panel status ${l}"><div class="big">${cnt(l)}</div><div>${LABEL[l]}</div></div>`).join("")}</div>
+ <h2>Alert records in this browser</h2><div class="panel">${st.alerts.filter(a=>!a.demo&&a.loc===st.loc).length} live alert(s) recorded for ${st.loc}; ${st.alerts.filter(a=>a.demo).length} demo alert(s) excluded from analytics.</div>`;return h}
+function alertsView(){const un=st.alerts.filter(a=>!a.read).length;
+ return`<h2>Alerts centre</h2><div class="mut">Generated by rules in this browser. No SMS, WhatsApp or push notification is sent. Duplicates are suppressed for 1 hour.</div>
+ <div class="row" style="margin:10px 0"><span class="tag">${un} unread</span><button class="btn" onclick="st.alerts.forEach(a=>a.read=true);saveAlerts()">Mark all read</button><button class="btn" onclick="if(confirm('Clear all alerts?')){st.alerts=[];saveAlerts()}">Clear all</button></div>`+
+ (st.alerts.length?st.alerts.map((x,i)=>`<div class="panel ${x.sev}" style="margin-top:10px;border-left:6px solid var(--c);${x.read?"opacity:.65":""}"><span class="tag">${x.sev==="HIGH"?"High":"Caution"}</span> <b>${x.title}</b> <span class="mut">${x.cat||"Advisory"}</span> ${x.demo?'<span class="tag" style="--c:var(--warn)">DEMO</span>':""} ${x.read?"":'<span class="tag" style="--c:var(--acc)">NEW</span>'}
+ <div>${x.desc}</div><div class="mut">${x.loc} · ${new Date(x.at).toLocaleString()}</div>${x.read?"":`<button class="btn" onclick="st.alerts[${i}].read=true;saveAlerts()">Mark read</button>`}</div>`).join(""):'<div class="panel" style="margin-top:10px">No alerts yet. They appear when conditions cross a rule.</div>')}
+function how(){return`<h2>How it works</h2>
+ <div class="panel"><b>Data flow</b><p>Open-Meteo weather + air quality → timestamp alignment and validation → scoring engine → location assessment → shift windows → rider alerts → Hub Command Centre</p></div>
+ <div class="grid"><div class="panel"><b>Scoring</b><p>Start at 100 and subtract documented penalties for visibility, fog, AQI (or PM2.5 if AQI is missing), rain and wind. Level: ≥${CFG.safeMin} lower risk, ≥${CFG.cautionMin} caution, else high. Visibility under ${CFG.criticalVisibility} m forces high risk; several missing inputs cap the level at caution. Thresholds live in <code>scoring.js</code> and are covered by unit tests.</p></div>
+ <div class="panel"><b>Data quality</b><p>Hourly weather and air-quality values are matched by timestamp, starting at the current hour. Visibility is a forecast-model value, not a sensor reading. Missing values are shown as unavailable and penalised, never invented.</p></div>
+ <div class="panel"><b>Limitations</b><p>Environmental decision support only. Not certified, no road-level data, forecasts change, and a good score does not guarantee safety.</p></div></div>
+ <div class="grid" style="margin-top:14px"><div class="panel"><b>Implemented</b><ul><li>Live Open-Meteo data, cache, retry</li><li>Scoring breakdown + tests</li><li>Shift windows, rider voice (hi/en)</li><li>Alerts centre, Hub Command Centre, map, local analytics, guided demo</li></ul></div>
+ <div class="panel"><b>Not connected yet</b><ul><li>AWS Lambda / API Gateway / DynamoDB</li><li>SNS, SMS, WhatsApp, push</li><li>Rider and delivery data</li><li>Amazon Polly, Bedrock</li></ul></div>
+ <div class="panel"><b>AWS today</b><p>AWS Amplify hosts the static site. Nothing else is configured.</p></div></div>`}
+
+// ---------- Orders: DEMO end-to-end flow (shared between tabs of this browser) ----------
+const TABID=Math.random().toString(36).slice(2),SIM=20,SPEED={HIGH:12,CAUTION:20,SAFE:30};
+const ZONES=[[0,"Dense fog"],[.45,"Moderate haze"],[.75,"Clear morning"]].map(([f,n])=>({f,n,a:assess(DEMO[n])}));
+const OL={NEW:"Waiting for rider",ONWAY:"On the way",ARRIVED:"Arrived, awaiting confirmation",COMPLETED:"Completed"};
+let orders=JSON.parse(localStorage.ks_orders||"[]"),toastT;
+const rname=()=>localStorage.ks_rider||"Ravi";
+function saveOrders(){localStorage.ks_orders=JSON.stringify(orders);paintLive()}
+function paintLive(){const a=$("#dv"),b=$("#ord");if(a)paintDeliver();if(b)b.innerHTML=ordersHTML()}
+function toast(m){const e=$("#toast");e.textContent="✔ "+m;e.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>e.style.display="none",8000)}
+const zoneAt=p=>ZONES.reduce((z,x)=>p>=x.f?x:z,ZONES[0]);
+function etaMin(o){let m=0;ZONES.forEach((z,i)=>{const a=Math.max(o.p,z.f),b=i<ZONES.length-1?ZONES[i+1].f:1;if(b>a)m+=(b-a)*o.km/SPEED[z.a.level]*60});return m}
+function newOrder(){const n=(+localStorage.ks_oc||1041)+1;localStorage.ks_oc=n;orders.unshift({id:"KS-"+n,city:st.loc,km:+(3.6+Math.random()*1.6).toFixed(1),bonus:20,status:"NEW",rider:null,driver:null,p:0,created:Date.now()});saveOrders()}
+function announce(z){if(z.a.level!=="SAFE")speak(z.a.level)}
+function acceptOrder(id){const o=orders.find(x=>x.id===id);if(!o||o.status!=="NEW")return;Object.assign(o,{status:"ONWAY",rider:rname(),driver:TABID,accepted:Date.now(),upd:Date.now()});saveOrders();announce(zoneAt(0))}
+function finishOrder(id){const o=orders.find(x=>x.id===id);if(!o||o.status!=="ARRIVED")return;Object.assign(o,{status:"COMPLETED",p:1,done:Date.now()});saveOrders();toast("Order "+o.id+" completed by "+o.rider)}
+function clearOrders(){if(confirm("Clear all demo orders?")){orders=[];saveOrders()}}
+function tick(){let ch=false;for(const o of orders){if(o.status!=="ONWAY"||o.driver!==TABID)continue;
+ const z=zoneAt(o.p);o.p=Math.min(1,o.p+SPEED[z.a.level]*SIM/3600/o.km);o.upd=Date.now();
+ if(o.p>=1)o.status="ARRIVED";const z2=zoneAt(o.p);if(z2!==z)announce(z2);ch=true}
+ if(ch)saveOrders()}
+setInterval(tick,1000);
+addEventListener("storage",e=>{if(e.key!=="ks_orders")return;const old={};orders.forEach(o=>old[o.id]=o.status);orders=JSON.parse(e.newValue||"[]");
+ orders.forEach(o=>{if(o.status==="COMPLETED"&&old[o.id]&&old[o.id]!=="COMPLETED")toast("Order "+o.id+" completed by "+o.rider)});paintLive()});
+function routeBar(p,cls){return`<div class="route ${cls||""}" role="img" aria-label="Route progress ${Math.round(p*100)} percent">${ZONES.map((z,i)=>`<i class="${z.a.level}" style="width:${((i<ZONES.length-1?ZONES[i+1].f:1)-z.f)*100}%" title="${z.n} (DEMO)"></i>`).join("")}<b style="left:calc(${p*100}% - 2px)"></b></div>${cls?"":'<div class="mut">red = dense fog · amber = haze · green = clear</div>'}`}
+function ordersHTML(){const act=orders.filter(o=>o.status!=="COMPLETED"),done=orders.filter(o=>o.status==="COMPLETED");
+ const det=o=>o.status==="NEW"?"Waiting for a rider to accept":o.status==="COMPLETED"?`<b>Completed by ${o.rider}</b> at ${hh(o.done)}`:o.status==="ARRIVED"?`Arrived. ${o.rider} is confirming delivery`:`${LABEL[zoneAt(o.p).a.level]} · about ${Math.max(1,Math.round(etaMin(o)))} min left${Date.now()-(o.upd||0)>8000?" · rider offline?":""}`;
+ const byCity=Object.keys(LOCS).map(c=>({c,l:orders.filter(o=>o.city===c&&o.status!=="COMPLETED").length,d:orders.filter(o=>o.city===c&&o.status==="COMPLETED").length})).filter(x=>x.l+x.d);
+ const bonus=done.reduce((s,o)=>s+(o.bonus||20),0);
+ return`<div class="banner demo"><b>DEMO ORDERS:</b> created in this browser. No real delivery system is connected, and rider movement and road conditions on this route are simulated.</div>
+ <div class="grid"><div class="panel status CAUTION"><div class="mut">Pending orders</div><div class="big">${act.length}</div></div><div class="panel status SAFE"><div class="mut">Completed by riders</div><div class="big">${done.length}</div></div><div class="panel"><div class="mut">Total demo orders</div><div class="big" style="color:var(--tx)">${orders.length}</div></div></div>
+ <div class="panel" style="margin-top:12px"><b>Orders by area</b>${byCity.map(x=>`<div class="kv"><span>${x.c}</span><b>${x.l} left · ${x.d} delivered</b></div>`).join("")||'<span class="mut">No orders yet.</span>'}<div class="kv"><span>Bonus paid (demo)</span><b>Rs ${bonus}</b></div></div>
+ <div class="row" style="margin:10px 0"><button class="btn p" onclick="newOrder()">+ Create demo order</button><button class="btn" onclick="clearOrders()">Clear demo orders</button></div>
+ ${orders.length?`<div class="tw panel"><table><tr><th>Order</th><th>Status</th><th>Rider</th><th>Route</th><th>Live detail</th></tr>${orders.slice(0,8).map(o=>`<tr><td><b>${o.id}</b><div class="mut">${o.city}</div></td><td>${OL[o.status]}</td><td>${o.rider||"–"}</td><td style="min-width:110px">${routeBar(o.p,"mini")}</td><td>${det(o)}</td></tr>`).join("")}</table></div>`:'<div class="panel">No orders yet. Create one, then accept it from the Rider Delivery page (use a second tab or window).</div>'}`}
+function deliverShell(){return`<h2>Rider delivery</h2><div class="banner demo"><b>DEMO ROUTE:</b> position, speed and the fog, haze and clear zones along this route are simulated at about ${SIM}× speed. Real road-level conditions are not available.</div>
+ <label class="mut">Rider name <input id="rname" aria-label="Rider name" value="${rname()}" oninput="localStorage.ks_rider=this.value" style="background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px"></label><div id="dv" style="margin-top:12px"></div>`}
+function paintDeliver(){const e=$("#dv");if(!e)return;
+ const mine=orders.find(o=>o.driver===TABID&&(o.status==="ONWAY"||o.status==="ARRIVED")),last=orders.find(o=>o.driver===TABID&&o.status==="COMPLETED"),wait=orders.filter(o=>o.status==="NEW");let h="";
+ if(mine){const z=zoneAt(mine.p),L=z.a.level,m=Math.max(1,Math.round(etaMin(mine))),left=(1-mine.p)*mine.km,nx=ZONES.find(x=>x.f>mine.p&&x.a.score>z.a.score);
+  h+=`<div class="panel status ${L}"><div class="mut">Order ${mine.id} · customer location (DEMO)</div>
+  ${mine.status==="ARRIVED"?`<div class="eta">You have arrived</div><button class="btn p" style="width:100%;padding:16px;font-size:1.15rem;margin-top:10px" onclick="finishOrder('${mine.id}')">✔ Mark order delivered</button>`:`<div class="eta">${m} min to reach</div><div class="mut">${left.toFixed(1)} km left</div>`}
+  ${routeBar(mine.p)}
+  <div><span class="tag">${LABEL[L]}</span> <b>Current area: ${z.n}.</b> ${L==="HIGH"?"Heavy fog. Drive safe, slow down and keep distance.":L==="CAUTION"?"Haze ahead. Drive carefully.":"Conditions are better here. Stay alert."}</div>
+  <p>${nx?`<b>${((nx.f-mine.p)*mine.km).toFixed(1)} km more</b> until conditions improve (${nx.n}).`:"No worse conditions ahead on this demo route."}</p>
+  <div class="mut">Tips: fog light on, face mask, gloves · <b>Bonus: Rs ${mine.bonus||20} for this order</b></div>
+  <button class="btn" onclick="speak('${L}')">🔊 Play ${st.lang==="hi"?"Hindi":"English"} safety alert</button><div id="vnote" class="mut" role="status"></div></div>`}
+ else{if(last)h+=`<div class="panel status SAFE"><div class="big">Delivered ✔</div><div>Order ${last.id} is complete. The hub dashboard now shows it as completed by ${last.rider}.</div><div>Bonus earned: <b>Rs ${last.bonus||20}</b></div></div>`;
+  h+=`<div class="panel" style="margin-top:12px"><b>Orders waiting for a rider</b>${wait.length?wait.map(o=>`<div class="kv"><span>${o.id} · ${o.km} km · ${o.city}</span><button class="btn p" onclick="acceptOrder('${o.id}')">Accept order</button></div>`).join(""):'<p class="mut">No orders waiting.</p>'}<button class="btn" style="margin-top:8px" onclick="newOrder()">+ Create demo order</button></div>`}
+ e.innerHTML=h}
+// ---------- Guided demo ----------
+const TOUR=[["home","Delhi","Dense fog","1/6 · Pick a city and see current conditions (DEMO: Dense fog)."],["home",null,null,"2/6 · Scroll to the risk breakdown to see why the score is what it is.","factors"],
+ ["planner",null,null,"3/6 · Compare shift windows and find a relatively lower-risk one."],["rider",null,null,"4/6 · Press Play to hear the Hindi safety announcement."],["hub",null,null,"5/6 · The hub sees every city at once."],["map",null,null,"6/6 · Location-level risk map (no road-level data)."]];
+function tourStep(i){if(i<0||i>=TOUR.length){st.tour=-1;return render()}st.tour=i;const s=TOUR[i];st.mode="demo";if(s[1])st.loc=s[1];if(s[2])st.demo=s[2];st.lang="hi";go(s[0]);if(s[4])setTimeout(()=>{const e=$("#factors");e&&e.scrollIntoView()},50)}
+function go(p){st.page=p;render();if(p!=="home"||st.tour<0)scrollTo(0,0);if((p==="hub"||p==="map")&&st.mode==="live")loadHub()}
+
+const SNOW=`<div class="snow" aria-hidden="true">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37+11)%100}%;animation-delay:-${i*.9}s;animation-duration:${8+i%5*2}s"></i>`).join("")}</div>`;
+const SCENE=`<svg class="scene" viewBox="0 0 600 300" role="img" aria-label="Illustration: a delivery rider on a scooter riding through winter fog" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfdcf2" stop-opacity="0"/><stop offset="1" stop-color="#cfdcf2" stop-opacity=".35"/></linearGradient>
+<linearGradient id="hb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="lg"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".85"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>
+<path d="M0 200 Q90 150 190 190 T380 180 T600 175 V300 H0Z" fill="#14264a"/><path d="M0 230 Q120 190 260 225 T600 215 V300 H0Z" fill="#0f1d3b"/>
+<rect y="248" width="600" height="52" fill="#0b1630"/><path d="M0 262H600" stroke="#2a3d63" stroke-width="2" stroke-dasharray="26 22"/>
+<g><circle cx="78" cy="92" r="46" fill="url(#lg)"/><path d="M78 250V98M78 98q14-10 30-4" stroke="#2a3d63" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="110" cy="95" r="6" fill="#ffe9a8"/></g>
+<g transform="translate(250 100)"><polygon points="232,98 470,40 470,170" fill="url(#hb)" opacity=".55"/>
+<circle cx="52" cy="140" r="27" fill="#0a1224" stroke="#6aa8ff" stroke-width="4"/><circle cx="212" cy="140" r="27" fill="#0a1224" stroke="#6aa8ff" stroke-width="4"/>
+<path d="M52 140L92 104H178L212 140M178 104L200 68M188 68H214" fill="none" stroke="#6aa8ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="38" y="50" width="52" height="46" rx="5" fill="#f2b441"/><path d="M38 66H90" stroke="#a87a1c" stroke-width="3"/>
+<path d="M104 100L126 52L150 58L170 74L196 70" fill="none" stroke="#1d2f55" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M126 52L150 58L170 74L196 70" fill="none" stroke="#6aa8ff" stroke-width="2" opacity=".6"/>
+<circle cx="150" cy="34" r="15" fill="#1d2f55" stroke="#6aa8ff" stroke-width="2"/><path d="M137 34h26" stroke="#9fd0ff" stroke-width="5" stroke-linecap="round"/>
+<path d="M118 100L148 124L170 126" fill="none" stroke="#1d2f55" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="226" cy="102" r="7" fill="#fff"/></g>
+<rect y="170" width="600" height="130" fill="url(#fg)"/></svg>`;
+// ---------- Render ----------
+function render(){
+ const pages=[["home","Overview"],["planner","Shift Planner"],["rider","Rider Safety"],["deliver","Rider Delivery"],["hub","Hub Command Centre"],["map","Risk Map"],["analytics","Analytics"],["alerts","Alerts"],["how","How it works"]];
+ const unread=st.alerts.filter(a=>!a.read).length;
+ $("#nav").innerHTML=pages.map(([k,n])=>`<button ${st.page===k?'aria-current="page"':""} onclick="go('${k}')">${n}${k==="alerts"&&unread?" ("+unread+")":""}</button>`).join("")+`<button onclick="tourStep(0)">▶ Guided demo</button>`;
+ $("#loc").innerHTML=Object.keys(LOCS).map(l=>`<option ${l===st.loc?"selected":""}>${l}</option>`).join("");$("#mode").value=st.mode;
+ const multi=["hub","map","analytics","how","alerts"].includes(st.page),v=view();let h="";
+ if(st.page==="home"||st.page==="planner"||st.page==="rider")h+=banner(v);else if(st.mode==="demo"&&st.page!=="how")h+='<div class="banner demo"><b>DEMO MODE:</b> simulated values, not live measurements.</div>';
+ if(st.mode==="demo"&&st.page!=="how")h+=`<div class="row" style="margin:8px 0">${Object.keys(DEMO).map(k=>`<button class="btn ${k===st.demo?"p":""}" onclick="st.demo='${k}';render()">${k}</button>`).join("")}</div>`;
+ if(st.page==="how")h+=how();else if(st.page==="hub")h+=hubView();else if(st.page==="map")h+='<h2>Risk map</h2><div class="mut">Location-level environmental overview of the seven configured cities. No road-level or route data. Basemap © Esri.</div><div id="mapnote" class="mut" role="status"></div><div id="map" style="margin-top:10px"></div>';
+ else if(st.page==="deliver")h+=deliverShell();else if(st.page==="analytics")h+=analytics();else if(st.page==="alerts")h+=alertsView();
+ else if(!v){if(!st.loading&&!st.err)h+='<div class="panel">No data yet. <button class="btn" onclick="load(true)">Load</button></div>'}
+ else{const a=assess(v.cur);logAlert(a,v);
+  if(st.page==="home"){const{w}=windows(v),b=w[0];h+=`<section class="hero">${SCENE}<h1>Intelligent Winter Safety for Every Delivery Rider.</h1>
+  <p>Fog, visibility and air quality become one explainable risk score for riders and hubs, with Hindi voice alerts and lower-risk shift windows.</p>
+  <div class="row"><button class="btn p" onclick="document.getElementById('factors').scrollIntoView()">Explore Safety Intelligence</button><button class="btn" onclick="go('how')">How It Works</button></div>
+  <div class="preview ${a.level}"><div class="row"><div class="score">${a.score}</div><div><span class="tag">${LABEL[a.level]}</span><div class="mut">${st.loc} · ${v.demo?"DEMO data":v.cached?"cached data":"live data"} · ${v.demo?"simulated":v.stamp}</div></div></div>
+  <p style="margin:8px 0 0"><b>Rider action:</b> ${TXT.en[a.level]}</p><p style="margin:4px 0 0"><b>Next lower-risk window:</b> ${b?hh(b.t)+"–"+hh(b.end)+" (avg score "+b.avg+")":"not available"}</p></div></section>
+  <h2 id="factors">Why this score</h2><div class="grid"><div class="panel status ${a.level}"><div class="big">${LABEL[a.level]}</div><div>Score <b>${a.score}/100</b> (higher is relatively safer)</div><h3>Main contributors</h3>${a.top.length?`<ul>${a.top.map(f=>`<li><b>${f.name}</b>: ${f.val}${f.unit?" "+f.unit:""} (−${f.pen})</li>`).join("")}</ul>`:"<p>Nothing is reducing the score.</p>"}</div>
+  <div class="panel">${[["Visibility",fmt(v.cur.vis," m")],["US AQI",fmt(v.cur.aqi)],["PM2.5",fmt(v.cur.pm25," µg/m³")],["PM10",fmt(v.cur.pm10," µg/m³")],["Temperature",fmt(v.cur.temp," °C")],["Humidity",fmt(v.cur.rh," %")],["Wind",fmt(v.cur.wind," km/h")],["Rain",fmt(v.cur.rain," mm")],["Weather",wx(v.cur.code)]].map(([k,x])=>`<div class="kv"><span class="mut">${k}</span><b>${x}</b></div>`).join("")}</div></div>
+  <h2>Risk breakdown</h2><div class="panel">${factorList(a)}</div>`}
+  if(st.page==="planner")h+=`<h2>Shift planner · ${st.loc}</h2>${planner(v)}`;
+  if(st.page==="rider")h+=riderCard(a,v)}
+ $("#app").innerHTML=h;paintLive();
+ const t=$("#tour");if(st.tour>=0){t.style.display="flex";t.innerHTML=`<span style="flex:1">${TOUR[st.tour][3]}</span><button class="btn" onclick="tourStep(${st.tour-1})">Back</button><button class="btn p" onclick="tourStep(${st.tour+1})">${st.tour===TOUR.length-1?"Finish":"Next"}</button><button class="btn" onclick="st.tour=-1;render()">Exit</button>`}else t.style.display="none";
+ if(st.page==="map")drawMap()}
+$("#loc").onchange=e=>{st.loc=e.target.value;if(st.mode==="live"){st.data=null;load()}else render()};
+$("#mode").onchange=e=>{st.mode=e.target.value;if(st.mode==="live"){if(!st.data)load();if(st.page==="hub"||st.page==="map")loadHub()}render()};
+if("speechSynthesis"in window)speechSynthesis.getVoices();
+$("#bg").innerHTML='<div class="fog f1"></div><div class="fog f2"></div>'+SNOW+SCENE;
+{const im=new Image();im.onload=()=>document.documentElement.style.setProperty("--hero","url(hero.jpg)");im.src="hero.jpg"}
+render();load();
+</script></body></html>
